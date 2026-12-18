@@ -1,10 +1,9 @@
-// Paste your Firebase Console > Project settings > Your apps > SDK configuration here.
-// This WEB configuration is public; do not put private service account keys here.
 export const firebaseConfig = {
-  apiKey: "PASTE_WEB_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBB5E-W2QDZPnA1XvQV4LrsrrvG5jrIw9E",
+  authDomain: "mrd-fashion-hub.firebaseapp.com",
+  projectId: "mrd-fashion-hub",
+  storageBucket: "mrd-fashion-hub.firebasestorage.app",
+  messagingSenderId: "490033934002",
+  appId: "1:490033934002:web:5e657e7797ad504ce123ab",
+  measurementId: "G-Q1M09RR11S"
 };
