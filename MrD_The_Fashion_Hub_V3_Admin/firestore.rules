@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function admin() {
+      return verified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function stringMax(v,n) { return v is string && v.size() <= n; }
+    function nonempty(v,n) { return stringMax(v,n) && v.size() > 0; }
+    function money(v) { return v is number && v >= 0 && v <= 100000000; }
+    function validStatus(status, method) {
+      return status in ['pending','confirmed','preparing','cancelled'] ||
+        (method == 'delivery' && status in ['out_for_delivery','delivered']) ||
+        (method == 'pickup' && status in ['ready_for_pickup','collected']);
+    }
+    // Admin IDs must be added by the project owner through the Firebase console.
+    // No website visitor, including an admin, can grant admin access.
+    match /admins/{uid} {
+      allow get: if owner(uid);
+      allow list, create, update, delete: if false;
+    }
+    match /profiles/{uid} {
+      allow get: if owner(uid) || admin();
+      allow list: if admin();
+      allow create, update: if owner(uid) &&
+        request.resource.data.keys().hasAll(['firstName','lastName','phone','email','updatedAt']) &&
+        request.resource.data.keys().hasOnly(['firstName','lastName','phone','email','updatedAt']) &&
+        nonempty(request.resource.data.firstName,50) &&
+        nonempty(request.resource.data.lastName,50) &&
+        stringMax(request.resource.data.phone,20) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /orders/{orderId} {
+      function ownOrder() { return signedIn() && resource.data.customerUid == request.auth.uid; }
+      function validCreate(d) {
+        return d.keys().hasAll(['customerUid','email','firstName','lastName','phone','fulfillment','address','paymentPreference','items','subtotal','discount','discountCode','estimatedTotal','notes','status','paymentStatus','confirmedTotal','customerNote','createdAt','updatedAt','catalogPreview']) &&
+          d.keys().hasOnly(['customerUid','email','firstName','lastName','phone','fulfillment','address','paymentPreference','items','subtotal','discount','discountCode','estimatedTotal','notes','status','paymentStatus','confirmedTotal','customerNote','createdAt','updatedAt','catalogPreview']) &&
+          d.customerUid == request.auth.uid && d.email == request.auth.token.email &&
+          nonempty(d.firstName,50) && nonempty(d.lastName,50) && nonempty(d.phone,20) &&
+          d.fulfillment in ['delivery','pickup'] &&
+          d.address is map && d.address.keys().hasAll(['line1','line2','city','state','pin','country']) &&
+          d.address.keys().hasOnly(['line1','line2','city','state','pin','country']) &&
+          stringMax(d.address.line1,200) && stringMax(d.address.line2,120) &&
+          stringMax(d.address.city,70) && stringMax(d.address.state,100) &&
+          stringMax(d.address.pin,6) && d.address.country == 'India' &&
+          (d.fulfillment == 'pickup' ||
+            (nonempty(d.address.line1,200) && nonempty(d.address.city,70) &&
+             nonempty(d.address.state,100) && d.address.pin.matches('^[1-9][0-9]{5}$'))) &&
+          ((d.fulfillment == 'delivery' && d.paymentPreference in ['cod','online']) ||
+           (d.fulfillment == 'pickup' && d.paymentPreference in ['store','online'])) &&
+          d.items is list && d.items.size() > 0 && d.items.size() <= 30 &&
+          money(d.subtotal) && money(d.discount) && money(d.estimatedTotal) &&
+          d.discount <= d.subtotal &&
+          stringMax(d.discountCode,35) && stringMax(d.notes,250) &&
+          d.catalogPreview is bool &&
+          d.status == 'pending' && d.paymentStatus == 'unpaid' &&
+          d.confirmedTotal == null && d.customerNote == '' &&
+          d.createdAt == request.time && d.updatedAt == request.time;
+      }
+      allow get, list: if admin() || ownOrder();
+      allow create: if verified() && validCreate(request.resource.data);
+      // Client prices, discounts and item details are estimates, never trusted for charging.
+      // Only admin may confirm a total or change status; customer may not edit any order.
+      allow update: if admin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','confirmedTotal','customerNote','updatedAt']) &&
+        validStatus(request.resource.data.status,resource.data.fulfillment) &&
+        request.resource.data.paymentStatus in ['unpaid','paid','refunded'] &&
+        (request.resource.data.confirmedTotal == null || money(request.resource.data.confirmedTotal)) &&
+        (request.resource.data.paymentStatus == 'unpaid' || request.resource.data.confirmedTotal != null) &&
+        stringMax(request.resource.data.customerNote,500) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

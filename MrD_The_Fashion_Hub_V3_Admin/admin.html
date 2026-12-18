@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#332419"><title>Staff Dashboard | Mr.D The Fashion Hub</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><script type="module" src="admin.js"></script></head>
+<body class="admin-body">
+<header class="admin-top"><a class="brand" href="index.html"><span class="brand-main">Mr.D</span><span class="brand-sub">THE FASHION HUB</span></a><div><p class="small subtle">STORE MANAGEMENT</p><strong>Staff dashboard</strong></div><a class="btn outline" href="index.html">View shop ↗</a></header>
+<main>
+  <section id="gate" class="admin-gate">
+    <div class="admin-gate-copy"><p class="kicker">STAFF ACCESS</p><h1>Manage your shop.</h1><p>Sign in with your authorized staff account to view customers, delivery and pickup requests, and payment status.</p><p class="small subtle">Only accounts approved by the Firebase project owner can access shop records.</p></div>
+    <div class="admin-signin">
+      <h2>Staff sign in</h2><p id="gateStatus" class="admin-message" role="status">Checking database configuration…</p>
+      <form id="loginForm">
+        <label>Email<input type="email" name="email" autocomplete="username" required maxlength="100"></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required minlength="6" maxlength="100"></label>
+        <button class="btn primary full" id="loginButton" type="submit" disabled>Sign in</button>
+      </form>
+      <button id="adminLogoutGate" type="button" class="btn outline full" hidden>Sign out</button>
+      <button id="recheck" type="button" class="btn outline full" hidden>Recheck staff access</button>
+    </div>
+  </section>
+  <section id="dashboard" class="admin-layout" hidden>
+    <aside class="admin-sidebar">
+      <div class="sidebar-title"><span class="kicker">MANAGEMENT</span><strong>Mr.D Admin</strong></div>
+      <nav aria-label="Dashboard tabs"><button data-tab="overview" class="admin-nav active">Overview</button><button data-tab="orders" class="admin-nav">Order requests</button><button data-tab="customers" class="admin-nav">Customers</button></nav>
+      <div class="sidebar-bottom"><p id="adminEmail" class="small"></p><button type="button" class="btn outline" id="adminLogout">Sign out</button></div>
+    </aside>
+    <div class="admin-content">
+      <div class="admin-content-head"><div><p class="kicker">STORE DASHBOARD</p><h1 id="dashTitle">Overview</h1></div><span id="liveState" class="status-pill">Connecting…</span></div>
+      <p id="dashError" class="admin-message" role="status" hidden></p><p class="small subtle">Latest 100 order requests and 100 recently updated customer profiles. Counts refer to these loaded records.</p>
+      <section id="overviewPanel" class="admin-panel">
+        <div class="metrics-grid">
+          <article class="metric"><span>Pending requests</span><strong id="pendingMetric">—</strong></article>
+          <article class="metric"><span>Home deliveries</span><strong id="deliveryMetric">—</strong></article>
+          <article class="metric"><span>Store pickups</span><strong id="pickupMetric">—</strong></article>
+          <article class="metric"><span>Customer profiles</span><strong id="customerMetric">—</strong></article>
+          <article class="metric"><span>Manually recorded paid total</span><strong id="paidMetric">—</strong></article>
+        </div>
+        <div class="admin-card"><div class="admin-card-head"><h2>Recent requests</h2><button type="button" class="btn outline" data-tab="orders">See all requests ↗</button></div><div id="recentOrders" class="admin-table-wrap"></div></div>
+      </section>
+      <section id="ordersPanel" class="admin-panel" hidden>
+        <div class="admin-card">
+          <div class="admin-card-head"><div><h2>Delivery & pickup requests</h2><p class="small subtle">Open a request to see the customer, products, delivery address and payment preference.</p></div></div>
+          <div class="admin-filters"><label>Search<input id="orderSearch" type="search" placeholder="Order ID, customer, city, PIN"></label><label>Fulfillment<select id="fulfillmentFilter"><option value="all">All requests</option><option value="delivery">Home delivery</option><option value="pickup">Store pickup</option></select></label><label>Status<select id="statusFilter"><option value="all">All statuses</option></select></label></div>
+          <p id="orderCount" class="small subtle" aria-live="polite"></p><div id="ordersTable" class="admin-table-wrap"></div>
+        </div>
+      </section>
+      <section id="customersPanel" class="admin-panel" hidden>
+        <div class="admin-card"><div class="admin-card-head"><div><h2>Customer profiles</h2><p class="small subtle">Profiles saved by signed-in customers.</p></div></div><div class="admin-filters"><label>Find a customer<input id="customerSearch" type="search" placeholder="Name, email or phone"></label></div><div id="customersTable" class="admin-table-wrap"></div></div>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog id="orderDetail" class="admin-detail" aria-labelledby="detailTitle"><button class="close" type="button" id="closeDetail" aria-label="Close order">×</button><div id="detailContent"></div><form id="updateForm">
+  <h3>Manage this request</h3><p class="small subtle">The customer's prices are estimates. Verify the actual stock, product prices, delivery costs and any taxes before confirming a total. Payment status is manual — not verified by a payment gateway.</p>
+  <div class="field-grid two"><label>Order status<select name="status" id="detailStatus"></select></label><label>Payment status<select name="paymentStatus"><option value="unpaid">Unpaid</option><option value="paid">Paid (manually verified)</option><option value="refunded">Refunded (manually verified)</option></select></label></div>
+  <label>Confirmed final total (₹, optional)<input name="confirmedTotal" type="number" min="0" max="100000000" step="0.01" placeholder="Leave blank until verified"></label>
+  <label>Note visible to customer<textarea name="customerNote" rows="3" maxlength="500" placeholder="e.g. Delivery expected on Saturday; final total confirmed."></textarea></label><button class="btn primary full" id="saveOrder" type="submit">Save changes</button><p id="detailStatusMessage" role="status" class="small"></p>
+</form></dialog>
+</body></html>
