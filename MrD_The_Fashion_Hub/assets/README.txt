@@ -1,1 +1,0 @@
-The .webp files are illustrative AI-generated product images (not actual inventory). Replace them with real photos and update app.js. Detail views are crops of the sample product photo. Keep placeholder.svg for fallback. hero.webp is the homepage banner.
